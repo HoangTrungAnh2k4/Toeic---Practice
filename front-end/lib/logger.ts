@@ -31,8 +31,11 @@ export const logger = {
     error: (msg: string, context?: Context) => write('error', msg, context),
 };
 
-/** Ghi lỗi rồi trả 500 `{ error: 'server_error' }`, cùng dạng với `fail` của các route API. */
+/** Response lỗi chung của các route API: `{ error, ...extra }` kèm HTTP status. */
+export const fail = (error: string, status: number, extra?: object) => NextResponse.json({ error, ...extra }, { status });
+
+/** Ghi lỗi rồi trả 500 `{ error: 'server_error' }`, cùng dạng với `fail`. */
 export function serverError(msg: string, error: unknown, context?: Context) {
     logger.error(msg, { ...context, error });
-    return NextResponse.json({ error: 'server_error' }, { status: 500 });
+    return fail('server_error', 500);
 }

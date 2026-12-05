@@ -53,7 +53,7 @@ export default function ImageUploadField({
     // Dán/thả không đi qua nút nên tự kiểm tra: fieldset `disabled` (đề đã có lượt làm) khoá cả input file
     const isDisabled = () => inputRef.current?.matches(':disabled') ?? false;
 
-    /** Nén ngay khi chọn: nhiều ảnh gửi chung một request lưu đề phải dưới giới hạn body của proxy. */
+    /** Nén ngay khi chọn: nhiều ảnh gửi chung một request lưu đề phải dưới giới hạn body của Vercel. */
     const pick = async (file: File | undefined) => {
         if (!file || isDisabled()) return;
         if (!(IMAGE_TYPES as readonly string[]).includes(file.type))
@@ -62,8 +62,11 @@ export default function ImageUploadField({
         setError('');
         setCompressing(true);
         try {
-            const compressed = await compressImage(file);
-            if (compressed.size > MAX_IMAGE_MB * 1024 * 1024) {
+            const maxBytes = MAX_IMAGE_MB * 1024 * 1024;
+            let compressed = await compressImage(file);
+            // Ảnh nhiều chi tiết: nén mạnh thêm một lượt trước khi bắt chọn ảnh khác
+            if (compressed.size > maxBytes) compressed = await compressImage(file, 1280, 0.7);
+            if (compressed.size > maxBytes) {
                 return setError(`Ảnh sau khi nén vẫn quá ${MAX_IMAGE_MB} MB. Hãy chọn ảnh khác.`);
             }
             onChange(compressed);

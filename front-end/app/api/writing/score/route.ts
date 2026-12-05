@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import type { Database } from '@/lib/database.types';
-import { logger, serverError } from '@/lib/logger';
+import { fail, logger, serverError } from '@/lib/logger';
 import { PART_TEMPLATES } from '@/lib/domain/parts';
 import { MAX_ANSWER_CHARS } from '@/lib/domain/writing-text';
 import type { RequiredKeyword } from '@/lib/domain/types';
@@ -28,8 +28,6 @@ const guestBody = z.object({
         .min(1)
         .max(8),
 });
-
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /** Lỗi nặng nhất trong các câu, để báo một lý do cho cả bài. */
 const firstError = (outcomes: WritingOutcome[]) =>

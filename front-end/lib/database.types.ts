@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "annotations": {
                   Row: {
-                    "at_sec": number | null,"correction": string,"criterion": Database["public"]['Enums']["criterion"],"end_offset": number,"explanation": string,"id": string,"quote": string,"response_id": string,"severity": Database["public"]['Enums']["severity"],"start_offset": number
+                    "correction": string,"criterion": Database["public"]['Enums']["criterion"],"end_offset": number,"explanation": string,"id": string,"quote": string,"response_id": string,"severity": Database["public"]['Enums']["severity"],"start_offset": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "at_sec"?: number | null,"correction": string,"criterion": Database["public"]['Enums']["criterion"],"end_offset": number,"explanation": string,"id"?: string,"quote": string,"response_id": string,"severity": Database["public"]['Enums']["severity"],"start_offset": number
+                    "correction": string,"criterion": Database["public"]['Enums']["criterion"],"end_offset": number,"explanation": string,"id"?: string,"quote": string,"response_id": string,"severity": Database["public"]['Enums']["severity"],"start_offset": number
                   }
                   Update: {
-                    "at_sec"?: number | null,"correction"?: string,"criterion"?: Database["public"]['Enums']["criterion"],"end_offset"?: number,"explanation"?: string,"id"?: string,"quote"?: string,"response_id"?: string,"severity"?: Database["public"]['Enums']["severity"],"start_offset"?: number
+                    "correction"?: string,"criterion"?: Database["public"]['Enums']["criterion"],"end_offset"?: number,"explanation"?: string,"id"?: string,"quote"?: string,"response_id"?: string,"severity"?: Database["public"]['Enums']["severity"],"start_offset"?: number
                   }
                   Relationships: [
                     {
@@ -103,14 +103,14 @@ isOneToOne: false
                   ]
                 },"exam_parts": {
                   Row: {
-                    "context": string | null,"context_media_path": string | null,"description": string | null,"exam_id": string,"id": string,"part_template_id": number
+                    "context": string | null,"description": string | null,"exam_id": string,"id": string,"part_template_id": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "context"?: string | null,"context_media_path"?: string | null,"description"?: string | null,"exam_id": string,"id"?: string,"part_template_id": number
+                    "context"?: string | null,"description"?: string | null,"exam_id": string,"id"?: string,"part_template_id": number
                   }
                   Update: {
-                    "context"?: string | null,"context_media_path"?: string | null,"description"?: string | null,"exam_id"?: string,"id"?: string,"part_template_id"?: number
+                    "context"?: string | null,"description"?: string | null,"exam_id"?: string,"id"?: string,"part_template_id"?: number
                   }
                   Relationships: [
                     {
@@ -129,14 +129,14 @@ isOneToOne: false
                   ]
                 },"exams": {
                   Row: {
-                    "code": string,"created_at": string,"created_by": string | null,"id": string,"is_verified": boolean,"published_at": string | null,"review_note": string | null,"skill": Database["public"]['Enums']["skill"],"source": Database["public"]['Enums']["exam_source"],"status": Database["public"]['Enums']["exam_status"],"title": string,"updated_at": string
+                    "code": string,"created_at": string,"created_by": string | null,"id": string,"published_at": string | null,"review_note": string | null,"skill": Database["public"]['Enums']["skill"],"source": Database["public"]['Enums']["exam_source"],"status": Database["public"]['Enums']["exam_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "code": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_verified"?: boolean,"published_at"?: string | null,"review_note"?: string | null,"skill": Database["public"]['Enums']["skill"],"source"?: Database["public"]['Enums']["exam_source"],"status"?: Database["public"]['Enums']["exam_status"],"title": string,"updated_at"?: string
+                    "code": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"published_at"?: string | null,"review_note"?: string | null,"skill": Database["public"]['Enums']["skill"],"source"?: Database["public"]['Enums']["exam_source"],"status"?: Database["public"]['Enums']["exam_status"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_verified"?: boolean,"published_at"?: string | null,"review_note"?: string | null,"skill"?: Database["public"]['Enums']["skill"],"source"?: Database["public"]['Enums']["exam_source"],"status"?: Database["public"]['Enums']["exam_status"],"title"?: string,"updated_at"?: string
+                    "code"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"published_at"?: string | null,"review_note"?: string | null,"skill"?: Database["public"]['Enums']["skill"],"source"?: Database["public"]['Enums']["exam_source"],"status"?: Database["public"]['Enums']["exam_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -197,14 +197,14 @@ isOneToOne: false
                   ]
                 },"responses": {
                   Row: {
-                    "attempt_id": string,"audio_path": string | null,"feedback": string | null,"id": string,"max_score": number | null,"metrics": NonNullable<Json>,"question_id": string,"score": number | null,"scoring_model": string | null,"strengths": NonNullable<Json>,"text_answer": string | null,"transcript": string | null,"updated_at": string
+                    "attempt_id": string,"feedback": string | null,"id": string,"max_score": number | null,"metrics": NonNullable<Json>,"question_id": string,"score": number | null,"scoring_model": string | null,"text_answer": string | null,"transcript": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_id": string,"audio_path"?: string | null,"feedback"?: string | null,"id"?: string,"max_score"?: number | null,"metrics"?: NonNullable<Json>,"question_id": string,"score"?: number | null,"scoring_model"?: string | null,"strengths"?: NonNullable<Json>,"text_answer"?: string | null,"transcript"?: string | null,"updated_at"?: string
+                    "attempt_id": string,"feedback"?: string | null,"id"?: string,"max_score"?: number | null,"metrics"?: NonNullable<Json>,"question_id": string,"score"?: number | null,"scoring_model"?: string | null,"text_answer"?: string | null,"transcript"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "attempt_id"?: string,"audio_path"?: string | null,"feedback"?: string | null,"id"?: string,"max_score"?: number | null,"metrics"?: NonNullable<Json>,"question_id"?: string,"score"?: number | null,"scoring_model"?: string | null,"strengths"?: NonNullable<Json>,"text_answer"?: string | null,"transcript"?: string | null,"updated_at"?: string
+                    "attempt_id"?: string,"feedback"?: string | null,"id"?: string,"max_score"?: number | null,"metrics"?: NonNullable<Json>,"question_id"?: string,"score"?: number | null,"scoring_model"?: string | null,"text_answer"?: string | null,"transcript"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -220,20 +220,6 @@ isOneToOne: false
       referencedRelation: "questions"
       referencedColumns: ["id"]
     }
-                  ]
-                },"score_levels": {
-                  Row: {
-                    "level": number,"min_score": number,"skill": Database["public"]['Enums']["skill"]
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "level": number,"min_score": number,"skill": Database["public"]['Enums']["skill"]
-                  }
-                  Update: {
-                    "level"?: number,"min_score"?: number,"skill"?: Database["public"]['Enums']["skill"]
-                  }
-                  Relationships: [
-                    
                   ]
                 },"scoring_usage": {
                   Row: {

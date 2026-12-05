@@ -37,9 +37,9 @@ export function getFixedPrompt(skill: Skill, partNo: number): string | null {
 /** Số từ khoá bắt buộc mỗi câu Writing Q1–5. */
 export const KEYWORD_COUNT = 2;
 
-/** Ảnh sau khi nén phía trình duyệt; 5 ảnh Writing gửi chung một request phải dưới giới hạn body 10 MB của proxy.ts. */
+/** Ảnh sau khi nén phía trình duyệt; 5 ảnh Writing gửi chung một request phải dưới giới hạn body 4.5 MB của Vercel Functions. */
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-export const MAX_IMAGE_MB = 1.5;
+export const MAX_IMAGE_MB = 0.8;
 /** Ảnh gốc admin chọn, trước khi nén. */
 export const MAX_SOURCE_IMAGE_MB = 10;
 

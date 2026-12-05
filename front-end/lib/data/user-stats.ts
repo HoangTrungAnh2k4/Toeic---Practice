@@ -4,13 +4,12 @@ import type {
     Exam,
     ExamPart,
     Question,
-    AttemptResponse,
     Skill,
     UserPartStats,
     UserSkillStats,
 } from '@/lib/domain/types';
 import { listExamParts, listQuestions } from './content';
-import { GUEST_USER_ID, listAttempts, listResponsesOf } from './user-data';
+import { GUEST_USER_ID, listAttempts, listResponsesOf, type ResponseScore } from './user-data';
 
 /** Thống kê điểm của người dùng — logic của các view `user_skill_stats`, `user_part_stats`. */
 export interface UserStats {
@@ -22,7 +21,7 @@ export interface UserStats {
 
 /** Câu trả lời, Part và câu hỏi của một lượt đã chấm; nạp một lần, dùng cho điểm theo Part. */
 export interface AttemptDetails {
-    responses: AttemptResponse[];
+    responses: ResponseScore[];
     parts: ExamPart[];
     questions: Question[];
 }

@@ -135,10 +135,3 @@ export const SEVERITY_ICON: Record<Severity, IconType> = {
     medium: LuZap,
     low: LuInfo,
 };
-
-/** 75 → "01:15" */
-export function formatTimestamp(seconds: number) {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}

@@ -1,14 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { serverError } from '@/lib/logger';
+import { fail, serverError } from '@/lib/logger';
 import { summarizeSpeaking } from '@/lib/scoring/scale';
 import { createAdminSupabase } from '@/lib/supabase-admin';
 import { createServerSupabase } from '@/lib/supabase-server';
 
 /** `limit`: client báo có câu bị bỏ vì API chấm trả 429, chỉ để ghi lý do vào `scoring_error`. */
 const bodySchema = z.object({ attemptId: z.uuid(), limit: z.enum(['daily_limit', 'provider_limit']).nullish() });
-
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /** Nộp bài Speaking của người đăng nhập: tính tổng 0–200 từ điểm từng câu rồi đóng attempt (`scored`). */
 export async function POST(request: Request) {

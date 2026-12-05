@@ -226,15 +226,18 @@ export async function listResponses(attemptId: string): Promise<AttemptResponse[
     }
     const { data, error } = await supabase.from('responses').select('*').eq('attempt_id', attemptId);
     if (error) throw error;
-    // metrics, strengths là jsonb do khâu chấm ghi theo dạng của AttemptResponse
+    // metrics là jsonb do khâu chấm ghi theo dạng của AttemptResponse
     return data as AttemptResponse[];
 }
 
 /** Số lượt mỗi request: lượt Speaking cả đề có 11 câu → 90 × 11 = 990 dòng, dưới `MAX_ROWS` nên không bị cắt. */
 const IN_CHUNK = 90;
 
-/** Câu trả lời của nhiều lượt trong ít request nhất (theo lô `IN_CHUNK`), cho thống kê. */
-export async function listResponsesOf(attemptIds: string[]): Promise<AttemptResponse[]> {
+/** Điểm từng câu của một lượt: đủ cho thống kê, không kéo transcript/feedback/metrics. */
+export type ResponseScore = Pick<AttemptResponse, 'attempt_id' | 'question_id' | 'score' | 'max_score'>;
+
+/** Điểm câu trả lời của nhiều lượt trong ít request nhất (theo lô `IN_CHUNK`), cho thống kê. */
+export async function listResponsesOf(attemptIds: string[]): Promise<ResponseScore[]> {
     if (!(await sessionUserId())) {
         const ids = new Set(attemptIds);
         return readTable<AttemptResponse>(RESPONSES).filter((response) => ids.has(response.attempt_id));
@@ -243,20 +246,22 @@ export async function listResponsesOf(attemptIds: string[]): Promise<AttemptResp
         attemptIds.slice(index * IN_CHUNK, (index + 1) * IN_CHUNK),
     );
     const results = await Promise.all(
-        chunks.map((ids) => supabase.from('responses').select('*').in('attempt_id', ids)),
+        chunks.map((ids) =>
+            supabase.from('responses').select('attempt_id, question_id, score, max_score').in('attempt_id', ids),
+        ),
     );
     return results.flatMap(({ data, error }) => {
         if (error) throw error;
-        return data as AttemptResponse[];
+        return data;
     });
 }
 
 /** Câu đã trả lời: Writing có chữ, Speaking không lưu audio nên chỉ có dòng khi đã chấm (có điểm). */
 export const isAnswered = (response: AttemptResponse) =>
-    Boolean(response.text_answer?.trim() || response.audio_path || response.score !== null);
+    Boolean(response.text_answer?.trim() || response.score !== null);
 
 /** Chỉ các cột client được phép ghi (grant trên `responses`); điểm, transcript do khâu chấm ghi. */
-export type ResponsePatch = Partial<Pick<AttemptResponse, 'text_answer' | 'audio_path'>>;
+export type ResponsePatch = Partial<Pick<AttemptResponse, 'text_answer'>>;
 
 /** Upsert theo cặp (attempt_id, question_id) — dùng cho autosave. */
 export async function saveResponse(attemptId: string, questionId: string, patch: ResponsePatch) {
@@ -275,12 +280,10 @@ function saveLocalResponse(attemptId: string, questionId: string, patch: Partial
                   attempt_id: attemptId,
                   question_id: questionId,
                   text_answer: null,
-                  audio_path: null,
                   transcript: null,
                   score: null,
                   max_score: null,
                   metrics: {},
-                  strengths: [],
                   feedback: null,
                   scoring_model: null,
                   updated_at: now(),
@@ -408,7 +411,6 @@ export async function scoreWritingAttempt(attempt: Attempt, questions: ScoredQue
                     ...annotation,
                     id: crypto.randomUUID(),
                     response_id: saved.id,
-                    at_sec: null,
                 }));
                 writeTable(ANNOTATIONS, [...kept, ...added]);
             }
@@ -433,7 +435,7 @@ export async function scoreWritingAttempt(attempt: Attempt, questions: ScoredQue
 
 /**
  * Không dùng `.upsert()`: PostgREST SET lại cả attempt_id/question_id khi trùng, mà client chỉ có quyền
- * update text_answer/audio_path → sửa trước, chưa có dòng thì thêm. RLS chặn khi attempt không còn `in_progress`.
+ * update text_answer → sửa trước, chưa có dòng thì thêm. RLS chặn khi attempt không còn `in_progress`.
  */
 async function saveRemoteResponse(attemptId: string, questionId: string, patch: ResponsePatch) {
     const update = () =>

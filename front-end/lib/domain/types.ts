@@ -65,7 +65,6 @@ export interface Exam {
     title: string;
     source: ExamSource;
     status: ExamStatus;
-    is_verified: boolean;
     /** Ghi chú thẩm định cho admin: thiếu ảnh, cần kiểm tra audio... */
     review_note: string | null;
     created_by: string | null;
@@ -89,7 +88,6 @@ export interface ExamPart {
     description: string | null;
     /** Ngữ liệu dùng chung cho cả cụm câu: lịch trình, email đề bài... */
     context: string | null;
-    context_media_path: string | null;
 }
 
 export interface RequiredKeyword {
@@ -145,14 +143,12 @@ export interface AttemptResponse {
     attempt_id: string;
     question_id: string;
     text_answer: string | null;
-    audio_path: string | null;
     /** Speaking: transcript do AI nhận dạng. */
     transcript: string | null;
     score: number | null;
     max_score: number | null;
     /** Chỉ số phụ: phát âm, độ trễ (giây), số từ... */
     metrics: Record<string, number>;
-    strengths: string[];
     /** Nhận xét ngắn (tiếng Việt) của khâu chấm. */
     feedback: string | null;
     /** Dịch vụ/model đã chấm câu này, để hiệu chỉnh điểm sau. */
@@ -171,8 +167,6 @@ export interface Annotation {
     explanation: string;
     criterion: Criterion;
     severity: Severity;
-    /** Mốc giây trong bản ghi âm (chỉ Speaking). */
-    at_sec: number | null;
 }
 
 export interface Bookmark {

@@ -9,15 +9,13 @@ import {
 import { getExam } from '@/lib/data/content';
 import { getExamRoom } from '@/lib/exam-library/room';
 import { expireExamSummaries } from '@/lib/exam-library/summaries';
-import { serverError } from '@/lib/logger';
-import { createServerSupabase, isAdmin } from '@/lib/supabase-server';
+import { fail, serverError } from '@/lib/logger';
+import { requireAdmin } from '@/lib/supabase-server';
 
 const bodySchema = z.object({
     status: z.enum(['draft', 'review', 'published', 'archived']),
     note: z.string().trim().max(MAX_NOTE_LENGTH).optional(),
 });
-
-const fail = (error: string, status: number, extra?: object) => NextResponse.json({ error, ...extra }, { status });
 
 /**
  * Chuyển trạng thái đề theo `examStatus.ts`: trả về nháp phải có lý do, phát hành phải đủ
@@ -27,10 +25,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const id = z.uuid().safeParse((await params).id);
     if (!id.success) return fail('not_found', 404);
 
-    const supabase = await createServerSupabase();
-    const { data: auth } = await supabase.auth.getClaims();
-    if (!auth?.claims.sub) return fail('unauthorized', 401);
-    if (!(await isAdmin(supabase, auth.claims.sub))) return fail('forbidden', 403);
+    const supabase = await requireAdmin();
+    if (supabase instanceof Response) return supabase;
 
     const body = bodySchema.safeParse(await request.json().catch(() => null));
     if (!body.success) return fail('invalid_body', 400);

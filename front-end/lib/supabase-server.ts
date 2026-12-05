@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { connection } from 'next/server';
 import type { Database } from './database.types';
+import { fail, serverError } from './logger';
 
 /**
  * Client Supabase mang phiên của người dùng (đọc từ cookie) cho Server Component. Đọc cookie là dữ liệu theo
@@ -30,6 +31,19 @@ export async function createServerSupabase() {
             },
         },
     );
+}
+
+/** Client mang phiên admin cho Route Handler; `Response` 401/403 khi phải dừng, 500 JSON khi không đọc được vai trò. */
+export async function requireAdmin() {
+    const supabase = await createServerSupabase();
+    const { data } = await supabase.auth.getClaims();
+    if (!data?.claims.sub) return fail('unauthorized', 401);
+    const admin = await isAdmin(supabase, data.claims.sub).catch((error: unknown) =>
+        serverError('require admin: load role failed', error),
+    );
+    if (admin instanceof Response) return admin;
+    if (!admin) return fail('forbidden', 403);
+    return supabase;
 }
 
 /** `userId` có vai trò admin không, đọc bằng phiên của chính người đó. Lỗi kết nối thì ném. */

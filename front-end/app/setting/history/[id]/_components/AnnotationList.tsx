@@ -1,7 +1,7 @@
-import { LuArrowRight, LuClock } from 'react-icons/lu';
+import { LuArrowRight } from 'react-icons/lu';
 import { cn } from '@/lib/utils';
 import { PlacedAnnotation } from '../../_lib/annotate';
-import { CRITERION_LABEL, formatTimestamp, SEVERITY_ICON } from '../../utils';
+import { CRITERION_LABEL, SEVERITY_ICON } from '../../utils';
 
 interface AnnotationListProps {
     placed: PlacedAnnotation[];
@@ -46,12 +46,6 @@ export default function AnnotationList({ placed }: AnnotationListProps) {
                                         <SeverityIcon className="size-3" aria-hidden="true" />
                                         {CRITERION_LABEL[annotation.criterion]}
                                     </span>
-                                    {annotation.at_sec !== null && (
-                                        <span className={cn(CHIP_CLASS, 'bg-sub1 text-main')}>
-                                            <LuClock className="size-3" aria-hidden="true" />
-                                            {formatTimestamp(annotation.at_sec)}
-                                        </span>
-                                    )}
                                 </div>
 
                                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">

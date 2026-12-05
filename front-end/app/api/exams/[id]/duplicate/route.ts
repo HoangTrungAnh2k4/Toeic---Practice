@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { logger } from '@/lib/logger';
-import { createServerSupabase, isAdmin } from '@/lib/supabase-server';
-
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
+import { fail, logger } from '@/lib/logger';
+import { requireAdmin } from '@/lib/supabase-server';
 
 /** Lỗi Postgres từ `duplicate_exam` → mã lỗi + HTTP status cho client. */
 const RPC_ERROR: Record<string, [string, number]> = {
@@ -19,10 +17,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const id = z.uuid().safeParse((await params).id);
     if (!id.success) return fail('not_found', 404);
 
-    const supabase = await createServerSupabase();
-    const { data: auth } = await supabase.auth.getClaims();
-    if (!auth?.claims.sub) return fail('unauthorized', 401);
-    if (!(await isAdmin(supabase, auth.claims.sub))) return fail('forbidden', 403);
+    const supabase = await requireAdmin();
+    if (supabase instanceof Response) return supabase;
 
     const { data, error } = await supabase.rpc('duplicate_exam', { source_exam_id: id.data });
     if (error) {

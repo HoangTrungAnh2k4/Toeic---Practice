@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LuBadgeCheck, LuClock3, LuCopy, LuEllipsisVertical, LuEye, LuInbox, LuPencil, LuSearchX, LuTrash2, LuTriangleAlert } from 'react-icons/lu';
+import { LuCopy, LuEllipsisVertical, LuEye, LuInbox, LuPencil, LuSearchX, LuTrash2, LuTriangleAlert } from 'react-icons/lu';
 import Button from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -144,19 +144,7 @@ export default function ExamLibraryTable({
                                         </div>
                                     </TableCell>
                                     <TableCell className="px-3 py-4 min-w-48 whitespace-normal">
-                                        <div className="flex items-start gap-2">
-                                            {exam.is_verified ? (
-                                                <LuBadgeCheck className="mt-0.5 size-4 text-success shrink-0" aria-hidden="true" />
-                                            ) : (
-                                                <LuClock3 className="mt-0.5 size-4 text-sub3 shrink-0" aria-hidden="true" />
-                                            )}
-                                            <div className="flex flex-col gap-0.5">
-                                                <span className="font-semibold text-main">{SOURCE_LABEL[exam.source]}</span>
-                                                <span className="text-subText">
-                                                    {exam.is_verified ? 'Đã thẩm định' : 'Chưa thẩm định'}
-                                                </span>
-                                            </div>
-                                        </div>
+                                        <span className="font-semibold text-main">{SOURCE_LABEL[exam.source]}</span>
                                     </TableCell>
                                     <TableCell className="px-3 py-4">
                                         <div className="flex flex-col gap-0.5">

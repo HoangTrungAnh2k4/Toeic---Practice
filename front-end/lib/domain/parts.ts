@@ -111,8 +111,3 @@ export function getPartTemplates(skill: Skill): PartTemplate[] {
 export function getPartDurationSec(part: PartTemplate): number | null {
     return part.section_sec ?? part.response_sec?.reduce((sum, sec) => sum + sec, 0) ?? null;
 }
-
-/** Part chứa câu `number` của kỹ năng `skill`. */
-export function findPartTemplate(skill: Skill, number: number): PartTemplate | undefined {
-    return PART_TEMPLATES.find((part) => part.skill === skill && number >= part.q_from && number <= part.q_to);
-}

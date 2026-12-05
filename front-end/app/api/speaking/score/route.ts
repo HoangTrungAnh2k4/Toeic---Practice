@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { PART_TEMPLATES } from '@/lib/domain/parts';
-import { logger, serverError } from '@/lib/logger';
+import { fail, logger, serverError } from '@/lib/logger';
 import { ProviderQuotaError } from '@/lib/scoring/errors';
 import { scoringQuota } from '@/lib/scoring/quota';
 import { InvalidAudioError, scoreAnswer } from '@/lib/scoring/score';
@@ -12,8 +12,6 @@ import { createServerSupabase } from '@/lib/supabase-server';
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 
 const fieldsSchema = z.object({ questionId: z.uuid(), attemptId: z.uuid() });
-
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /**
  * Chấm một câu Speaking. Audio chỉ nằm trong RAM của request rồi bỏ.

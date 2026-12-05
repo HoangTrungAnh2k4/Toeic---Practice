@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { LuCircleCheck, LuClock, LuKeyRound, LuMessageSquareText, LuSparkles } from 'react-icons/lu';
+import { LuCircleCheck, LuClock, LuKeyRound, LuMessageSquareText } from 'react-icons/lu';
 import { cn } from '@/lib/utils';
 import { placeAnnotations } from '../../_lib/annotate';
 import { ReviewQuestion } from '../../types';
@@ -23,7 +23,6 @@ export default function ReviewQuestionCard({ item, isSpeaking, isPending }: Revi
     const responseTime = isSpeaking ? template.response_sec?.[number - template.q_from] : undefined;
     const score = response?.score ?? null;
     const maxScore = response?.max_score ?? null;
-    const strengths = response?.strengths ?? [];
     const { placed, segments } = placeAnnotations(answer, annotations);
     const isPerfect = score !== null && score === maxScore;
 
@@ -104,7 +103,7 @@ export default function ReviewQuestionCard({ item, isSpeaking, isPending }: Revi
                     <AnnotatedResponse segments={segments} />
                 ) : (
                     <p className="bg-card p-4 border border-sub2/30 border-dashed rounded-xl font-medium text-subText text-sm">
-                        {isSpeaking && response?.audio_path ? 'Chưa có transcript cho bản ghi âm.' : 'Bạn chưa trả lời câu này.'}
+                        Bạn chưa trả lời câu này.
                     </p>
                 )}
             </div>
@@ -133,20 +132,6 @@ export default function ReviewQuestionCard({ item, isSpeaking, isPending }: Revi
                         )
                     )}
                 </>
-            )}
-
-            {!isPending && strengths.length > 0 && (
-                <div className="flex flex-col gap-2 pt-4 border-sub2/20 border-t">
-                    <span className={BLOCK_LABEL_CLASS}>Điểm làm tốt</span>
-                    <ul className="flex flex-col gap-1.5">
-                        {strengths.map((strength) => (
-                            <li key={strength} className="flex items-start gap-2 font-medium text-main text-sm">
-                                <LuSparkles className="mt-0.5 size-4 text-sub2 shrink-0" aria-hidden="true" />
-                                {strength}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
             )}
 
             {!isPending && sampleAnswer && (

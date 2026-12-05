@@ -5,13 +5,11 @@ import { examInfoSchema, examSchema, toKeywordRows } from '@/app/exam-management
 import { getExam, listQuestions } from '@/lib/data/content';
 import { deleteUnusedExamImages, newExamImage, r2PublicBase } from '@/lib/exam-images';
 import { expireExamSummaries } from '@/lib/exam-library/summaries';
-import { logger, serverError } from '@/lib/logger';
+import { fail, logger, serverError } from '@/lib/logger';
 import { deleteR2Object, putR2Object } from '@/lib/r2';
-import { createServerSupabase, isAdmin } from '@/lib/supabase-server';
+import { requireAdmin } from '@/lib/supabase-server';
 
 type Params = { params: Promise<{ id: string }> };
-
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 /** Lỗi Postgres từ `update_exam` → mã lỗi + HTTP status cho client. */
 const RPC_ERROR: Record<string, [string, number]> = {
@@ -25,10 +23,8 @@ const RPC_ERROR: Record<string, [string, number]> = {
 async function open(params: Params['params']) {
     const id = z.uuid().safeParse((await params).id);
     if (!id.success) return fail('not_found', 404);
-    const supabase = await createServerSupabase();
-    const { data: auth } = await supabase.auth.getClaims();
-    if (!auth?.claims.sub) return fail('unauthorized', 401);
-    if (!(await isAdmin(supabase, auth.claims.sub))) return fail('forbidden', 403);
+    const supabase = await requireAdmin();
+    if (supabase instanceof Response) return supabase;
     return { id: id.data, supabase };
 }
 

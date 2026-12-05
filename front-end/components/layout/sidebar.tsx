@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LuMenu, LuX } from 'react-icons/lu';
+import { LuMenu, LuMic, LuX } from 'react-icons/lu';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -25,6 +25,7 @@ type NavItem = { label: string; href: string; icon: IconType };
 const items: NavItem[] = [
     // Tạm ẩn Speaking; route vẫn còn
     { label: 'Writing', href: '/writing', icon: FaPenNib },
+    { label: 'Luyện nói AI', href: '/coach', icon: LuMic },
     { label: 'Setting', href: '/setting', icon: IoSettings },
 ];
 
