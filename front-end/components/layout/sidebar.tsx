@@ -25,7 +25,7 @@ type NavItem = { label: string; href: string; icon: IconType };
 const items: NavItem[] = [
     // Tạm ẩn Speaking; route vẫn còn
     { label: 'Writing', href: '/writing', icon: FaPenNib },
-    { label: 'Luyện nói AI', href: '/coach', icon: LuMic },
+    { label: 'Luyện nói AI', href: '/talk', icon: LuMic },
     { label: 'Setting', href: '/setting', icon: IoSettings },
 ];
 

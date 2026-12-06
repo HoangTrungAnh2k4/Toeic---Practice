@@ -160,7 +160,8 @@ export default function CoachRoom() {
 
     function startMic() {
         const recognition = createRecognition();
-        if (!recognition) return note('Trình duyệt này không nhận dạng được giọng nói. Hãy dùng Edge hoặc Chrome.', true);
+        if (!recognition)
+            return note('Trình duyệt này không nhận dạng được giọng nói. Hãy dùng Edge hoặc Chrome.', true);
         tts?.cancel();
         let finalText = '';
         let failed = false;
@@ -272,7 +273,6 @@ export default function CoachRoom() {
     return (
         <main className="flex flex-col gap-4 mx-auto w-full max-w-360 lg:h-[calc(100dvh-2rem)]">
             <header className="flex flex-wrap items-center gap-3">
-                <h1 className="mr-auto font-bold text-main text-2xl tracking-tight">Luyện nói với AI</h1>
                 <Select
                     items={SCENARIO_ITEMS}
                     value={settings.scenario}
@@ -284,7 +284,10 @@ export default function CoachRoom() {
                         if (history.current.length) restart(); // kịch bản mới cần cuộc trò chuyện mới
                     }}
                 >
-                    <SelectTrigger aria-label="Kịch bản" className="bg-card min-w-56 data-[size=default]:h-10 cursor-pointer">
+                    <SelectTrigger
+                        aria-label="Kịch bản"
+                        className="bg-card min-w-56 data-[size=default]:h-10 cursor-pointer"
+                    >
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -298,7 +301,13 @@ export default function CoachRoom() {
                 <Button size="md" disabled={stage === 'thinking'} onClick={restart}>
                     Trò chuyện mới
                 </Button>
-                <Button size="md" className="px-0 w-10" aria-label="Cài đặt" title="Cài đặt" onClick={() => setOpen(true)}>
+                <Button
+                    size="md"
+                    className="px-0 w-10"
+                    aria-label="Cài đặt"
+                    title="Cài đặt"
+                    onClick={() => setOpen(true)}
+                >
                     <LuSlidersHorizontal aria-hidden className="size-5" />
                 </Button>
             </header>
@@ -322,7 +331,9 @@ export default function CoachRoom() {
                             (stage === 'listening' ? (
                                 <span className="text-sub1/70 text-xl">Đang nghe…</span>
                             ) : stage === 'start' ? (
-                                <span className="text-sub1/70 text-xl">Chọn kịch bản rồi bấm Bắt đầu để coach chào bạn.</span>
+                                <span className="text-sub1/70 text-xl">
+                                    Chọn kịch bản rồi bấm Bắt đầu để coach chào bạn.
+                                </span>
                             ) : null)}
                     </p>
                     <div className="flex flex-col items-center gap-2">
@@ -335,7 +346,10 @@ export default function CoachRoom() {
                         >
                             {TALK_LABEL[stage]}
                         </Button>
-                        <p role="status" className={cn('min-h-5 text-sm', status.err ? 'font-semibold text-sub3' : 'text-sub1/70')}>
+                        <p
+                            role="status"
+                            className={cn('min-h-5 text-sm', status.err ? 'font-semibold text-sub3' : 'text-sub1/70')}
+                        >
                             {status.text}
                         </p>
                         <p className="max-md:hidden flex items-center gap-1.5 text-sub1/70 text-sm [&_kbd]:bg-white/10 [&_kbd]:text-sub1">

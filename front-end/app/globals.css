@@ -358,7 +358,7 @@
     }
 }
 
-/* Quả cầu trạng thái ở trang luyện nói (/coach), đặt trên nền main: chờ = sub2, nghe = success, nghĩ = sub1, nói = sub3.
+/* Quả cầu trạng thái ở trang luyện nói (/talk), đặt trên nền main: chờ = sub2, nghe = success, nghĩ = sub1, nói = sub3.
    Pseudo-element + mask nhiều tầng không viết được bằng utility nên để CSS thường */
 .coach-orb {
     --c: var(--sub2);

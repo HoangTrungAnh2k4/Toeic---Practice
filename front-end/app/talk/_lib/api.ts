@@ -11,9 +11,9 @@ type Body =
     | { kind: 'reply'; scenario: Scenario; level: Level; about: string; history: Message[] }
     | { kind: 'translate'; text: string };
 
-/** Gọi `/api/coach`; lỗi ném `Error` với câu báo tiếng Việt để hiện thẳng lên UI. */
+/** Gọi `/api/talk`; lỗi ném `Error` với câu báo tiếng Việt để hiện thẳng lên UI. */
 export async function askCoach(body: Body): Promise<{ text: string; model: string }> {
-    const response = await fetch('/api/coach', {
+    const response = await fetch('/api/talk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
