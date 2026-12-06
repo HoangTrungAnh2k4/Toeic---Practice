@@ -10,6 +10,7 @@ const GUEST_ONLY = ['/login', '/register'];
 const POST_LOGIN = '/overview';
 /** Phòng thi → kỹ năng của đề (`?id=`). */
 const EXAM_ROOMS: Record<string, 'speaking' | 'writing'> = { '/speaking/test': 'speaking', '/writing/test': 'writing' };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Làm mới phiên Supabase trong cookie ở mỗi request và chặn sớm khách vào route cần đăng nhập. */
 export async function proxy(request: NextRequest) {
@@ -69,22 +70,28 @@ export async function proxy(request: NextRequest) {
 
     // Phòng thi stream từ <Suspense> nên notFound() trong page chỉ ra status 200; kiểm đề ở đây để trả 404 thật.
     // RLS quyết định: khách/học viên chỉ đọc được đề published, admin đọc được cả nháp (xem trước).
+    // Trang clip luyện nghe cũng stream từ <Suspense>: cùng cách, RLS chỉ cho khách/học viên đọc clip đã phát hành.
     const skill = EXAM_ROOMS[pathname];
     const examId = request.nextUrl.searchParams.get('id');
-    if (skill && examId) {
-        const { data: exam, error } = await supabase
-            .from('exams')
-            .select('id')
-            .eq('id', examId)
-            .eq('skill', skill)
-            .maybeSingle();
-        // Có lỗi (id sai định dạng, mất kết nối) thì để page tự xử lý như trước
-        if (!error && !exam) {
-            // Đường dẫn không có route → Next render app/not-found.tsx với status 404, URL trên trình duyệt giữ nguyên
-            const notFound = NextResponse.rewrite(new URL('/_exam-not-found', request.url), { request });
-            response.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
-            return notFound;
-        }
+    const clipId = pathname.match(/^\/listening\/([^/]+)$/)?.[1];
+    // Id clip không đúng dạng UUID thì chắc chắn không có: 404 luôn, khỏi hỏi DB (Postgres báo lỗi cast)
+    let missing = clipId !== undefined && !UUID.test(clipId);
+    const lookup =
+        skill && examId
+            ? supabase.from('exams').select('id').eq('id', examId).eq('skill', skill).maybeSingle()
+            : clipId && !missing
+              ? supabase.from('clips').select('id').eq('id', clipId).maybeSingle()
+              : null;
+    if (lookup) {
+        const { data: found, error } = await lookup;
+        // Có lỗi (id đề sai định dạng, mất kết nối) thì để page tự xử lý như trước
+        missing = !error && !found;
+    }
+    if (missing) {
+        // Đường dẫn không có route → Next render app/not-found.tsx với status 404, URL trên trình duyệt giữ nguyên
+        const notFound = NextResponse.rewrite(new URL('/_exam-not-found', request.url), { request });
+        response.cookies.getAll().forEach((cookie) => notFound.cookies.set(cookie));
+        return notFound;
     }
 
     return response;

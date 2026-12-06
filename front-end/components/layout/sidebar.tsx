@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LuMenu, LuMic, LuX } from 'react-icons/lu';
+import { LuClapperboard, LuHeadphones, LuMenu, LuMic, LuX } from 'react-icons/lu';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -26,10 +26,16 @@ const items: NavItem[] = [
     // Tạm ẩn Speaking; route vẫn còn
     { label: 'Writing', href: '/writing', icon: FaPenNib },
     { label: 'Luyện nói AI', href: '/talk', icon: LuMic },
+    { label: 'Luyện nghe', href: '/listening', icon: LuHeadphones },
     { label: 'Setting', href: '/setting', icon: IoSettings },
 ];
 
-const adminItems: NavItem[] = [{ label: 'Quản trị đề', href: '/exam-management', icon: MdEditDocument }];
+const adminItems: NavItem[] = [
+    { label: 'Quản trị đề', href: '/exam-management', icon: MdEditDocument },
+    { label: 'Quản trị clip', href: '/exam-management/clips', icon: LuClapperboard },
+];
+
+const matches = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + '/');
 
 export function Sidebar() {
     const pathname = usePathname();
@@ -38,7 +44,12 @@ export function Sidebar() {
     // Lúc đang đọc phiên vẫn hiện nav học viên để khách/học viên không bị trống nav
     const navItems = user?.isAdmin ? adminItems : items;
 
-    const activeIndex = navItems.findIndex((item) => pathname === item.href || pathname.startsWith(item.href + '/'));
+    // Longest match wins: /exam-management/clips must not also light up /exam-management
+    const activeIndex = navItems.reduce(
+        (best, item, i) =>
+            matches(pathname, item.href) && (best < 0 || item.href.length > navItems[best].href.length) ? i : best,
+        -1,
+    );
 
     return (
         <>

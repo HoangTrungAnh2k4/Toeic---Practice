@@ -101,6 +101,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"clips": {
+                  Row: {
+                    "created_at": string,"id": string,"lines": NonNullable<Json>,"published": boolean,"title": string,"updated_at": string,"youtube_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"lines": NonNullable<Json>,"published"?: boolean,"title": string,"updated_at"?: string,"youtube_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"lines"?: NonNullable<Json>,"published"?: boolean,"title"?: string,"updated_at"?: string,"youtube_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"exam_parts": {
                   Row: {
                     "context": string | null,"description": string | null,"exam_id": string,"id": string,"part_template_id": number
