@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -14,6 +15,7 @@ import AuthCheckboxField from './AuthCheckboxField';
 import AuthFormError from './AuthFormError';
 import AuthTextField from './AuthTextField';
 import GoogleAuthButton from './GoogleAuthButton';
+import OAuthCallbackError from './OAuthCallbackError';
 
 export default function LoginForm() {
     const router = useRouter();
@@ -40,6 +42,9 @@ export default function LoginForm() {
     return (
         <div className="flex flex-col gap-6">
             <GoogleAuthButton label="Tiếp tục với Google" remember={remember} />
+            <Suspense>
+                <OAuthCallbackError />
+            </Suspense>
 
             <FieldSeparator>hoặc đăng nhập bằng email</FieldSeparator>
 

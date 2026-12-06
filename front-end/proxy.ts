@@ -45,6 +45,10 @@ export async function proxy(request: NextRequest) {
     }
     // Admin vào quản trị đề, còn lại (kể cả khách mở link cũ) vào thư viện Writing
     if (pathname === POST_LOGIN) {
+        // Google OAuth thất bại thì Supabase quay về đây kèm `?error=`: đưa về trang đăng nhập để báo lỗi
+        if (request.nextUrl.searchParams.has('error')) {
+            return NextResponse.redirect(new URL('/login?error=google', request.url));
+        }
         let target = '/writing';
         if (data?.claims) {
             const { data: profile, error } = await supabase
