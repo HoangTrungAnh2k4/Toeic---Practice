@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { LuRotateCw, LuTriangleAlert } from 'react-icons/lu';
 import Button, { buttonVariants } from '@/components/ui/button';
 import type { AttemptMode, Exam } from '@/lib/domain/types';
@@ -36,6 +36,8 @@ export interface WritingExamRoomProps {
 
 export default function WritingExamRoom({ exam, parts, partTemplateId, mode }: WritingExamRoomProps) {
     const router = useRouter();
+    // Giữ nguyên tham chiếu: `flush` của hook phụ thuộc mảng này, mảng mới mỗi render làm effect cleanup lưu ngay mỗi phím gõ
+    const allQuestions = useMemo(() => parts.flatMap((item) => item.questions), [parts]);
     const {
         attempt,
         answers: allAnswers,
@@ -53,7 +55,7 @@ export default function WritingExamRoom({ exam, parts, partTemplateId, mode }: W
         partTemplateId,
         mode,
         durationSec: partTemplateId === null ? null : getPartDurationSec(parts[0].template),
-        questions: parts.flatMap((item) => item.questions),
+        questions: allQuestions,
         partCount: parts.length,
         preview: isPreview(exam),
     });

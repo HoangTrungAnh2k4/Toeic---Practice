@@ -13,7 +13,8 @@ export const MODELS = [
     { model: 'openai/gpt-oss-20b', reasoning_effort: 'low' },
 ] as const;
 
-const TIMEOUT_MS = 20_000;
+// 3 model × 15s = 45s, còn dư trong maxDuration 60s của route chấm
+const TIMEOUT_MS = 15_000;
 
 const band = z.number().min(0).max(9);
 const gradeSchema = z.object({
@@ -128,8 +129,9 @@ export async function chatJson<T extends object>(
             continue;
         }
 
-        const body = (await response.json()) as ChatResponse;
-        const result = parse(body.choices?.[0]?.message?.content ?? '');
+        // Body hỏng hoặc đọc quá giờ: thử model kế thay vì làm hỏng cả lượt chấm
+        const body = (await response.json().catch(() => null)) as ChatResponse | null;
+        const result = parse(body?.choices?.[0]?.message?.content ?? '');
         if (result) return { ...result, model };
         failures.push(`${model}: invalid grade`);
     }

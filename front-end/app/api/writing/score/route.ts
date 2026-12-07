@@ -47,9 +47,10 @@ async function loadQuestions(supabase: SupabaseClient<Database>, examId: string,
             'id, number, prompt, stimulus, image_alt, keywords, exam_parts!inner(exam_id, part_template_id, context)',
         )
         .eq('exam_parts.exam_id', examId);
-    const { data, error } = await (partTemplateId === null
-        ? query.in('exam_parts.part_template_id', WRITING_PART_IDS)
-        : query.eq('exam_parts.part_template_id', partTemplateId)
+    const { data, error } = await (
+        partTemplateId === null
+            ? query.in('exam_parts.part_template_id', WRITING_PART_IDS)
+            : query.eq('exam_parts.part_template_id', partTemplateId)
     ).order('number');
     if (error) throw error;
     return data.map((question) => ({
@@ -105,14 +106,16 @@ export async function POST(request: Request) {
         const { examId, partTemplateId, answers } = guest.data;
         if (partTemplateId !== null && !WRITING_PART_IDS.includes(partTemplateId)) return fail('invalid_body', 400);
 
-        const questions = await loadQuestions(supabase, examId, partTemplateId).catch((error: unknown) => serverError('writing score: load questions failed', error, { examId }));
+        const questions = await loadQuestions(supabase, examId, partTemplateId).catch((error: unknown) =>
+            serverError('writing score: load questions failed', error, { examId }),
+        );
         if (questions instanceof Response) return questions;
         const asked = questions.filter((question) => answers.some((answer) => answer.questionId === question.id));
         if (asked.length !== answers.length) return fail('question_not_found', 404);
 
         const texts = new Map(answers.map((answer) => [answer.questionId, answer.text]));
-        const outcomes = await scoreAll(asked, texts, quota).catch(
-            (error: unknown) => serverError('writing score: guest scoring failed', error, { examId }),
+        const outcomes = await scoreAll(asked, texts, quota).catch((error: unknown) =>
+            serverError('writing score: guest scoring failed', error, { examId }),
         );
         if (outcomes instanceof Response) return outcomes;
         return NextResponse.json({ outcomes }, { status: statusOf(firstError(outcomes)) });
@@ -197,20 +200,11 @@ export async function POST(request: Request) {
                     'response_id',
                     saved.map((response) => response.id),
                 );
-            if (removed.error) throw removed.error;
             const annotations = results.flatMap(({ questionId, result }) => {
                 const responseId = saved.find((response) => response.question_id === questionId)?.id;
                 if (!responseId) return [];
                 return result.annotations.map(
-                    ({
-                        quote,
-                        correction,
-                        explanation,
-                        criterion,
-                        severity,
-                        start_offset,
-                        end_offset,
-                    }) => ({
+                    ({ quote, correction, explanation, criterion, severity, start_offset, end_offset }) => ({
                         response_id: responseId,
                         quote,
                         correction,
@@ -222,9 +216,19 @@ export async function POST(request: Request) {
                     }),
                 );
             });
-            if (annotations.length > 0) {
-                const inserted = await admin.from('annotations').insert(annotations);
-                if (inserted.error) throw inserted.error;
+            const inserted =
+                !removed.error && annotations.length > 0 ? await admin.from('annotations').insert(annotations) : null;
+            if (removed.error || inserted?.error) {
+                // Không có transaction: bỏ điểm vừa ghi để lần chấm lại chấm lại các câu này, khỏi kẹt câu có điểm mà mất annotation
+                const reset = await admin
+                    .from('responses')
+                    .update({ score: null, max_score: null, feedback: null, scoring_model: null })
+                    .in(
+                        'id',
+                        saved.map((response) => response.id),
+                    );
+                if (reset.error) logger.error('writing score: reset scores failed', { error: reset.error, attemptId });
+                throw removed.error ?? inserted?.error;
             }
         }
 

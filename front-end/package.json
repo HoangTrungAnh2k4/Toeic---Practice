@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test tests/unit/*.test.ts",
+    "test": "node --experimental-strip-types --import ./tests/unit/resolve-ts.mjs --test tests/unit/*.test.ts",
     "test:e2e": "playwright test",
     "test:e2e:db": "node tests/e2e/supabase.mjs",
     "test:e2e:seed": "node --experimental-strip-types tests/e2e/seed.ts"
