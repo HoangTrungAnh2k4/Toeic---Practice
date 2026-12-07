@@ -26,6 +26,7 @@ interface YTPlayer {
     playVideo(): void;
     pauseVideo(): void;
     setPlaybackRate(rate: number): void;
+    unloadModule?(name: string): void; // undocumented, may vanish
     destroy(): void;
 }
 interface YTApi {
@@ -186,7 +187,11 @@ export function ClipPlayer({ youtubeId, lines }: ClipPlayerProps) {
                             setClock(clock, clockMs(clock, Number(speedRef.current)));
                             clock.running = data === 1;
                             endedRef.current = data === 0;
-                            if (data === 1) setPlaying(true);
+                            if (data === 1) {
+                                // YouTube auto-shows the video's own captions (cc_load_policy: 0 can't stop it), which would spoil the hidden transcript
+                                player?.unloadModule?.('captions');
+                                setPlaying(true);
+                            }
                             else if (data === 0 || data === 2) setPlaying(false);
                         },
                         onReady: () => {
