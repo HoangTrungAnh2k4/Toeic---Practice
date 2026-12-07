@@ -6,6 +6,7 @@
  * - 2 tài khoản cố định: học viên + admin (email/mật khẩu trong .env.test)
  * - Speaking: đúng 6 đề published + 1 draft + 1 review (đủ 11 câu)
  * - Writing: 2 đề published + 1 draft (đủ 8 câu)
+ * - Luyện nghe: 1 clip nháp (kiểm RLS chặn học viên)
  * Test cần dữ liệu riêng (lượt làm, đề để sửa/xoá...) tự tạo bằng các helper bên dưới, với tài khoản riêng.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -29,6 +30,7 @@ export const IDS = {
         published: ['e2e00000-0000-4000-8002-000000000001', 'e2e00000-0000-4000-8002-000000000002'],
         draft: 'e2e00000-0000-4000-8002-000000000011',
     },
+    clipDraft: 'e2e00000-0000-4000-8003-000000000011',
 };
 
 export function env(name: string): string {
@@ -300,6 +302,7 @@ async function wipe(db: Db) {
     await must(db.from('attempts').delete().not('id', 'is', null));
     await must(db.from('exams').delete().not('id', 'is', null));
     await must(db.from('scoring_usage').delete().not('subject', 'is', null));
+    await must(db.from('clips').delete().not('id', 'is', null));
 }
 
 export async function seed(db = adminDb()) {
@@ -338,6 +341,15 @@ export async function seed(db = adminDb()) {
         await createExam(admin, { id, skill: 'writing', status: 'published', title: `E2E Writing ${index + 1}` });
     }
     await createExam(admin, { id: IDS.writing.draft, skill: 'writing', status: 'draft', title: 'E2E Writing Nháp' });
+    await must(
+        admin.from('clips').insert({
+            id: IDS.clipDraft,
+            title: 'E2E Clip Nháp',
+            youtube_id: 'dQw4w9WgXcQ',
+            published: false,
+            lines: [{ s: 1000, e: 3000, text: 'Secret draft line' }],
+        }),
+    );
 }
 
 // `node --experimental-strip-types tests/e2e/seed.ts`

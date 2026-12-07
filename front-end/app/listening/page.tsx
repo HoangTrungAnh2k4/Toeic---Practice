@@ -5,7 +5,6 @@ import { Suspense } from 'react';
 import { LuClapperboard } from 'react-icons/lu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { clipThumbnail, listClips } from '@/lib/listening/clips';
-import { createServerSupabase } from '@/lib/supabase-server';
 
 export const metadata: Metadata = {
     title: 'Luyện nghe qua phim | Toeco',
@@ -13,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 async function ClipGrid() {
-    const clips = await listClips(true, await createServerSupabase());
+    const clips = await listClips(true);
 
     if (clips.length === 0) {
         return (
@@ -28,7 +27,7 @@ async function ClipGrid() {
     }
 
     return (
-        <ul className="gap-5 grid sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="gap-4 grid grid-cols-2 lg:grid-cols-4">
             {clips.map((clip) => (
                 <li key={clip.id}>
                     <Link
@@ -44,7 +43,7 @@ async function ClipGrid() {
                                 className="object-cover group-hover:scale-105 transition-transform"
                             />
                         </span>
-                        <span className="p-4 font-semibold text-main text-sm">{clip.title}</span>
+                        <span className="p-3 font-semibold text-main text-sm line-clamp-2">{clip.title}</span>
                     </Link>
                 </li>
             ))}
@@ -63,8 +62,8 @@ export default function ListeningPage() {
             </header>
             <Suspense
                 fallback={
-                    <div className="gap-5 grid sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Đang tải clip">
-                        {Array.from({ length: 3 }, (_, i) => (
+                    <div className="gap-4 grid grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label="Đang tải clip">
+                        {Array.from({ length: 4 }, (_, i) => (
                             <Skeleton key={i} className="rounded-xl aspect-video" />
                         ))}
                     </div>

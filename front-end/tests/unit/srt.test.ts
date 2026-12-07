@@ -1,7 +1,7 @@
 // Run: node --experimental-strip-types --test tests/unit/srt.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attachVi, indexAt, parseSrt, wordTimings, youtubeId } from '../../lib/listening/srt.ts';
+import { attachVi, indexAt, parseSrt, pollLine, toClipLines, wordTimings, youtubeId } from '../../lib/listening/srt.ts';
 
 const EN = `﻿1\r\n00:00:01,000 --> 00:00:03,500\r\n<i>I don't know,</i> Dad.\r\n\r\n2\r\n00:00:04,000 --> 00:00:06,000\r\n{\\an8}Honestly,\r\nsometimes\r\n\r\n3\r\nbroken block\r\n\r\n4\r\n00:00:07.5 --> 00:00:08.000\r\nWebVTT style\r\n`;
 
@@ -99,4 +99,39 @@ test('youtubeId accepts common URL shapes', () => {
         assert.equal(youtubeId(url), 'dQw4w9WgXcQ');
     }
     assert.equal(youtubeId('https://example.com'), null);
+});
+
+const CLIP = [
+    { s: 0, e: 2000, text: 'one' },
+    { s: 2500, e: 4000, text: 'two' },
+];
+
+test('pollLine pauses just inside a line that just ended, once', () => {
+    assert.deepEqual(pollLine(CLIP, 2100, 0, -1, 'pause', false), { line: 0, ms: 1950, action: 'pause' });
+    // Play pressed after the auto-pause: same line already held, so playback runs on into the next line
+    assert.deepEqual(pollLine(CLIP, 2100, 0, 0, 'pause', false), { line: 0, ms: 2100, action: null });
+    assert.equal(pollLine(CLIP, 2600, 0, 0, 'pause', false).line, 1);
+});
+
+test('pollLine loops back, but ignores seeks, settle windows and continue mode', () => {
+    assert.deepEqual(pollLine(CLIP, 2100, 0, -1, 'loop', false), { line: 0, ms: 0, action: 'loop' });
+    assert.equal(pollLine(CLIP, 3000, 0, -1, 'loop', false).action, null, 'jumped >400ms past the end');
+    assert.equal(pollLine(CLIP, 2100, 0, -1, 'loop', true).action, null, 'still settling after our seek');
+    assert.equal(pollLine(CLIP, 2100, 0, -1, 'continue', false).action, null);
+});
+
+test('pollLine keeps an overlapping line until it ends', () => {
+    const overlap = [
+        { s: 0, e: 3000, text: 'long' },
+        { s: 2000, e: 4000, text: 'next' },
+    ];
+    assert.equal(pollLine(overlap, 2500, 0, -1, 'continue', false).line, 0);
+    assert.equal(pollLine(overlap, 2500, -1, -1, 'continue', false).line, 1, 'fresh seek shows the later cue');
+});
+
+test('toClipLines drops malformed DB entries', () => {
+    assert.deepEqual(toClipLines([{ s: 1, e: 2, text: 'ok', vi: 'được' }, { s: '1', e: 2, text: 'bad' }, null]), [
+        { s: 1, e: 2, text: 'ok', vi: 'được' },
+    ]);
+    assert.deepEqual(toClipLines('nope'), []);
 });

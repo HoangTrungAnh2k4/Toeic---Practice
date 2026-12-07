@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { LuChevronRight } from 'react-icons/lu';
 import { ClipPlayer } from '@/components/listening/clip-player';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getClip } from '@/lib/listening/clips';
@@ -25,7 +23,7 @@ async function ClipContent({ params }: ClipPageProps) {
     return (
         <>
             <h1 className="font-bold text-main text-2xl tracking-tight">{clip.title}</h1>
-            <ClipPlayer youtubeId={clip.youtube_id} lines={clip.lines} />
+            <ClipPlayer key={clip.id} youtubeId={clip.youtube_id} lines={clip.lines} />
         </>
     );
 }
@@ -33,21 +31,6 @@ async function ClipContent({ params }: ClipPageProps) {
 export default function ClipPage({ params }: ClipPageProps) {
     return (
         <main className="flex flex-col gap-6 mx-auto w-full min-w-0 max-w-360">
-            <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-1.5 font-semibold text-sub2 text-xs uppercase tracking-wider"
-            >
-                <Link
-                    href="/listening"
-                    className="hover:text-main rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors"
-                >
-                    Luyện nghe
-                </Link>
-                <LuChevronRight className="size-3.5" aria-hidden="true" />
-                <span className="text-main" aria-current="page">
-                    Clip
-                </span>
-            </nav>
             <Suspense
                 fallback={
                     <div className="flex flex-col gap-6" aria-busy="true" aria-label="Đang tải clip">

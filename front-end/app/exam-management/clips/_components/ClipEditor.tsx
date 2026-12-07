@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ChangeEvent, useState } from 'react';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { type Control, Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { LuFileUp, LuSave, LuTrash2 } from 'react-icons/lu';
 import FormField from '@/app/exam-management/new/_components/FormField';
 import { ClipPlayer } from '@/components/listening/clip-player';
@@ -28,6 +28,21 @@ interface ClipEditorProps {
     defaultValues: ClipFormValues;
 }
 
+/** Own component: typing in the lines table re-renders only the preview, not the whole form and table. */
+function ClipPreview({ control }: { control: Control<ClipFormValues> }) {
+    const videoId = youtubeId(useWatch({ control, name: 'youtube' }) ?? '');
+    const lines = useWatch({ control, name: 'lines' });
+    if (!videoId || lines.length === 0) return null;
+    return (
+        <section className={CARD} aria-labelledby="clip-preview">
+            <h2 id="clip-preview" className="font-semibold text-main">
+                Xem thử
+            </h2>
+            <ClipPlayer key={`${videoId}-${lines[0].s}`} youtubeId={videoId} lines={lines} />
+        </section>
+    );
+}
+
 export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
     const router = useRouter();
     const {
@@ -38,14 +53,11 @@ export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
         formState: { errors, isSubmitting },
     } = useForm<ClipFormValues>({ resolver: zodResolver(clipSchema), defaultValues });
     const { fields, replace, remove } = useFieldArray({ control, name: 'lines' });
-    const youtube = useWatch({ control, name: 'youtube' });
-    const lines = useWatch({ control, name: 'lines' });
     const [enSrt, setEnSrt] = useState('');
     const [viSrt, setViSrt] = useState('');
     const [importNotice, setImportNotice] = useState<{ ok: boolean; text: string } | null>(null);
     const [saveError, setSaveError] = useState('');
 
-    const videoId = youtubeId(youtube ?? '');
     const linesError = errors.lines?.message ?? errors.lines?.root?.message;
 
     const readFile = (setter: (text: string) => void) => async (event: ChangeEvent<HTMLInputElement>) => {
@@ -105,7 +117,7 @@ export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
                 title: values.title,
                 youtube_id: youtubeId(values.youtube)!,
                 published: values.published,
-                lines: values.lines.map(({ s, e, text, vi }) => ({ s, e, text, vi: vi || undefined })),
+                lines: values.lines,
             });
             router.push('/exam-management/clips');
         } catch {
@@ -223,14 +235,7 @@ export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
                 </div>
             </section>
 
-            {videoId && lines.length > 0 && (
-                <section className={CARD} aria-labelledby="clip-preview">
-                    <h2 id="clip-preview" className="font-semibold text-main">
-                        Xem thử
-                    </h2>
-                    <ClipPlayer key={`${videoId}-${lines[0].s}`} youtubeId={videoId} lines={lines} />
-                </section>
-            )}
+            <ClipPreview control={control} />
 
             <section className={CARD} aria-labelledby="clip-lines">
                 <div className="flex flex-col gap-1">
