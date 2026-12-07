@@ -84,6 +84,91 @@ export function wordTimings({ s, e, text }: ClipLine): WordTiming[] {
     });
 }
 
+/** Most English words per line: longer lines are too much to catch by ear in one go. */
+export const MAX_WORDS = 12;
+
+const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
+const SENTENCE_END = /[.?!…]["”']?$/;
+// "Mr. Chew" must not end a sentence
+const ABBR = /\b(?:Mr|Mrs|Ms|Dr|St|U\.S)\.$/;
+
+function sentences(text: string): string[] {
+    const out: string[] = [];
+    for (const part of text.trim().split(/(?<=[.?!…]["”]?)\s+/)) {
+        const last = out.at(-1);
+        if (last && ABBR.test(last)) out[out.length - 1] = `${last} ${part}`;
+        else if (part) out.push(part);
+    }
+    return out;
+}
+
+/** Cut a long sentence at commas/semicolons/colons, grouping clauses up to `max` words; VI is cut at the same clauses. */
+function shorten(text: string, vi: string | undefined, max: number): { text: string; vi?: string }[] {
+    if (countWords(text) <= max) return [{ text, vi }];
+    const clauses = (value: string) => value.trim().split(/(?<=[,;:])\s+/).filter(Boolean);
+    const en = clauses(text);
+    const viClauses = vi === undefined ? undefined : clauses(vi);
+    // VI clauses that don't pair 1-1 can't be cut safely: keep the long line, fix by hand in the editor
+    if (viClauses && viClauses.length !== en.length) return [{ text, vi }];
+    const out: { text: string; vi?: string }[] = [];
+    let from = 0;
+    for (let i = 1; i <= en.length; i++) {
+        if (i < en.length && countWords(en.slice(from, i + 1).join(' ')) <= max) continue;
+        out.push({ text: en.slice(from, i).join(' '), vi: viClauses?.slice(from, i).join(' ') });
+        from = i;
+    }
+    // Same clause count can still pair the wrong halves; a piece far off the sentence's VI/EN length ratio gives it away
+    const ratio = (piece: { text: string; vi?: string }) => (piece.vi ?? '').length / piece.text.length;
+    const whole = ratio({ text, vi });
+    if (vi !== undefined && out.some((piece) => ratio(piece) > whole * 2 || ratio(piece) < whole / 2)) return [{ text, vi }];
+    return out;
+}
+
+/** Re-cut a run of lines into sentences (then clauses); null if EN and VI sentences don't pair 1-1. */
+function cutRun(run: ClipLine[], max: number): ClipLine[] | null {
+    const hasVi = run.some((line) => line.vi);
+    const en = sentences(run.map((line) => line.text).join(' '));
+    const vi = hasVi ? sentences(run.map((line) => line.vi ?? '').join(' ')) : undefined;
+    if (vi && vi.length !== en.length) return null;
+    const pieces = en.flatMap((text, k) => shorten(text, vi?.[k], max));
+    const words = run.flatMap(wordTimings);
+    let at = 0;
+    let prevE = run[0].s;
+    return pieces.map((piece, k) => {
+        const n = countWords(piece.text);
+        // Overlapping cues give non-monotonic word times: keep pieces in order and non-empty
+        const s = Math.max(k === 0 ? run[0].s : words[at].s, prevE);
+        at += n;
+        const e = Math.max(k === pieces.length - 1 ? run[run.length - 1].e : words[at - 1].e, s + 1);
+        prevE = e;
+        return piece.vi === undefined ? { s, e, text: piece.text } : { s, e, text: piece.text, vi: piece.vi };
+    });
+}
+
+/**
+ * Re-cut subtitle lines into short ones: merges cues broken mid-sentence, splits at sentence ends,
+ * then cuts sentences over `max` words at commas. Times are split by length (like `wordTimings`).
+ * shortcut: lines whose EN/VI sentences or clauses don't pair 1-1 stay long; `countLong` reports them for hand edits.
+ */
+export function splitLines(lines: ClipLine[], max = MAX_WORDS): ClipLine[] {
+    const out: ClipLine[] = [];
+    let run: ClipLine[] = [];
+    let words = 0;
+    lines.forEach((line, i) => {
+        run.push(line);
+        words += countWords(line.text);
+        // Unpunctuated subs (YouTube auto captions) never end a sentence: cap the run so it can't swallow the clip
+        if (!SENTENCE_END.test(line.text.trim()) && i < lines.length - 1 && words < max * 3) return;
+        out.push(...(cutRun(run, max) ?? run.flatMap((one) => cutRun([one], max) ?? [one])));
+        run = [];
+        words = 0;
+    });
+    return out;
+}
+
+export const countLong = (lines: ClipLine[], max = MAX_WORDS) =>
+    lines.filter((line) => countWords(line.text) > max).length;
+
 /** Index of the last item that started at or before `ms` (items sorted by `s`), or -1. */
 export function indexAt(items: { s: number }[], ms: number): number {
     let lo = 0;

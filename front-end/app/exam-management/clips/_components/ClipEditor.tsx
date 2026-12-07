@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { saveClip } from '@/lib/listening/clips';
-import { attachVi, formatMs, parseSrt, youtubeId } from '@/lib/listening/srt';
+import { attachVi, countLong, formatMs, MAX_WORDS, parseSrt, splitLines, youtubeId } from '@/lib/listening/srt';
 import { cn } from '@/lib/utils';
 import { type ClipFormValues, clipSchema } from '../_lib/clipSchema';
 
@@ -87,14 +87,17 @@ export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
                 setImportNotice({ ok: false, text: 'Không đọc được câu nào từ sub tiếng Anh. Kiểm tra lại định dạng .srt.' });
                 return;
             }
-            const merged = toValues(attachVi(en, vi));
+            // Cắt sau khi ghép sub Việt để câu Anh và câu Việt được cắt cùng chỗ
+            const lines = splitLines(attachVi(en, vi));
+            const merged = toValues(lines);
             replace(merged);
             setEnSrt('');
             setViSrt('');
             const viCount = merged.filter((line) => line.vi).length;
+            const long = countLong(lines);
             setImportNotice({
                 ok: true,
-                text: `Đã nhập ${en.length} câu${vi.length > 0 ? `, ghép được sub Việt cho ${viCount} câu` : ''}.`,
+                text: `Đã nhập ${merged.length} câu${vi.length > 0 ? `, ghép được sub Việt cho ${viCount} câu` : ''}.${long > 0 ? ` Còn ${long} câu dài hơn ${MAX_WORDS} từ, tách tay giúp.` : ''}`,
             });
             return;
         }

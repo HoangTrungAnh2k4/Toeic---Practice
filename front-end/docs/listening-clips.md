@@ -15,6 +15,7 @@ Quy trình chuẩn khi tạo/sửa clip trong bảng `clips` (trang học viên 
 - Bỏ cue chỉ có tiếng động (`[grunts]`, `[gasps]`, ♪) và câu chỉ có thán từ (`Whoa!`, `Hi-yah!`, `Ooh!`): vô dụng cho luyện nghe.
 - Xoá trong câu: `[...]`, tiền tố tên người nói (`HENCHMEN:`), gạch đầu dòng thoại `- `, ♪.
 - Mỗi câu ≤ 500 ký tự (`clipSchema`).
+- Câu ngắn để luyện nghe: tối đa ~12 từ. Cue YouTube dài hoặc bị cắt giữa câu thì ghép rồi chia lại theo câu/mệnh đề (dấu chấm, phẩy, liên từ). Không có timing từng từ thì chia thời gian của cue gốc theo tỉ lệ số ký tự.
 
 ## 3. Sub tiếng Việt
 

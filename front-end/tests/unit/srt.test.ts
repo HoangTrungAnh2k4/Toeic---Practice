@@ -1,7 +1,7 @@
 // Run: node --experimental-strip-types --test tests/unit/srt.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attachVi, indexAt, parseSrt, pollLine, toClipLines, wordTimings, youtubeId } from '../../lib/listening/srt.ts';
+import { attachVi, countLong, indexAt, parseSrt, pollLine, splitLines, toClipLines, wordTimings, youtubeId } from '../../lib/listening/srt.ts';
 
 const EN = `﻿1\r\n00:00:01,000 --> 00:00:03,500\r\n<i>I don't know,</i> Dad.\r\n\r\n2\r\n00:00:04,000 --> 00:00:06,000\r\n{\\an8}Honestly,\r\nsometimes\r\n\r\n3\r\nbroken block\r\n\r\n4\r\n00:00:07.5 --> 00:00:08.000\r\nWebVTT style\r\n`;
 
@@ -78,6 +78,58 @@ test('wordTimings covers the whole line in order', () => {
         wordTimings({ s: 0, e: 100, text: ' a  b ' }).map((word) => word.w),
         ['a', 'b'],
     );
+});
+
+test('splitLines merges mid-sentence cues, splits sentences and long clauses', () => {
+    const lines = [
+        { s: 0, e: 4000, text: 'Are you a citizen? No, Senator. Have you applied for', vi: 'Ông là công dân? Không. Ông đã xin' },
+        { s: 4000, e: 6000, text: 'Chinese citizenship? No.', vi: 'quốc tịch Trung Quốc chưa? Không.' },
+    ];
+    const out = splitLines(lines);
+    assert.deepEqual(
+        out.map((line) => [line.text, line.vi]),
+        [
+            ['Are you a citizen?', 'Ông là công dân?'],
+            ['No, Senator.', 'Không.'],
+            ['Have you applied for Chinese citizenship?', 'Ông đã xin quốc tịch Trung Quốc chưa?'],
+            ['No.', 'Không.'],
+        ],
+    );
+    assert.equal(out[0].s, 0);
+    assert.equal(out.at(-1)!.e, 6000);
+    assert.ok(out.every((line, i) => line.s < line.e && (i === 0 || line.s >= out[i - 1].e - 1)));
+
+    const long = { s: 0, e: 10000, text: 'Mr. Chew, one two three four five six seven, eight nine ten eleven twelve, thirteen.' };
+    assert.deepEqual(
+        splitLines([long], 9).map((line) => line.text),
+        ['Mr. Chew, one two three four five six seven,', 'eight nine ten eleven twelve, thirteen.'],
+    );
+    // VI that doesn't pair stays as is
+    const odd = { s: 0, e: 1000, text: 'One. Two.', vi: 'Một hai.' };
+    assert.deepEqual(splitLines([odd]), [odd]);
+    // Same clause count, wrong halves: lengths give it away, so it stays whole
+    const skew = {
+        s: 0,
+        e: 1000,
+        text: 'So what we have here, we have a company that is a tool of the party poisoning kids.',
+        vi: 'Vậy những gì ta thấy ở đây là một công ty làm công cụ cho đảng, đang đầu độc trẻ.',
+    };
+    assert.deepEqual(splitLines([skew], 8), [skew]);
+    assert.equal(countLong([long], 8), 1);
+});
+
+test('splitLines caps unpunctuated runs and keeps overlapping cues in order', () => {
+    const auto = Array.from({ length: 100 }, (_, i) => ({ s: i * 1000, e: i * 1000 + 1000, text: 'one two three four' }));
+    const out = splitLines(auto);
+    assert.ok(out.length > 1 && out.every((line) => line.text.split(' ').length <= 12 * 3 + 4));
+
+    const overlap = [
+        { s: 0, e: 5000, text: 'Hello there my old friend,' },
+        { s: 1000, e: 2000, text: 'how have you been these days, really?' },
+    ];
+    const cut = splitLines(overlap, 5);
+    assert.ok(cut.length > 1);
+    assert.ok(cut.every((line, i) => line.s < line.e && (i === 0 || line.s >= cut[i - 1].e)));
 });
 
 test('indexAt finds the active item', () => {
