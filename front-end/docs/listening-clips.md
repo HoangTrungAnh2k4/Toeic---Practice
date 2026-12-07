@@ -24,10 +24,10 @@ Quy trình chuẩn khi tạo/sửa clip trong bảng `clips` (trang học viên 
 ## 4. Nhập vào app
 
 - Xuất 2 file `.srt` (Anh, Việt) cùng timestamp.
-- Vào editor admin (dev server, đã login admin), dán link YouTube + tiêu đề, dán 2 sub, bấm **Nhập phụ đề** (phải báo ghép đủ sub Việt cho mọi câu), rồi **Lưu clip**.
+- Vào editor admin (dev server, đã login admin), dán link YouTube + tiêu đề, chọn **Thể loại** (chưa có thì tạo ở mục Thể loại cuối trang `/exam-management/clips`), dán 2 sub, bấm **Nhập phụ đề** (phải báo ghép đủ sub Việt cho mọi câu), rồi **Lưu clip**.
 - Không ghi DB trực tiếp bằng service role key.
 - Kiểm tra ở `/listening/<id>`: video nhúng chạy, lời thoại và sub Việt hiện đúng.
 
 ## Lưu ý
 
-- `.env.local` của dev đang trỏ Supabase local. `seed.sql` chỉ chứa các clip đã dump lúc trước: thêm/sửa clip xong thì dump lại bảng `clips` vào `seed.sql` (lệnh nằm ngay trong file), không thì `supabase db reset` sẽ làm mất.
+- `.env.local` của dev đang trỏ Supabase local. `seed.sql` chỉ chứa các clip đã dump lúc trước: thêm/sửa clip hoặc thể loại xong thì dump lại cả `clip_categories` và `clips` vào `seed.sql` (lệnh nằm ngay trong file), không thì `supabase db reset` sẽ làm mất.

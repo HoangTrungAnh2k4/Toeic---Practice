@@ -1,7 +1,8 @@
 // Run: node --experimental-strip-types --test tests/unit/srt.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { attachVi, countLong, indexAt, parseSrt, pollLine, splitLines, toClipLines, wordTimings, youtubeId } from '../../lib/listening/srt.ts';
+import { indexAt, pollLine } from '../../lib/listening/player.ts';
+import { attachVi, countLong, parseSrt, splitLines, toClipLines, wordTimings, youtubeId } from '../../lib/listening/srt.ts';
 
 const EN = `﻿1\r\n00:00:01,000 --> 00:00:03,500\r\n<i>I don't know,</i> Dad.\r\n\r\n2\r\n00:00:04,000 --> 00:00:06,000\r\n{\\an8}Honestly,\r\nsometimes\r\n\r\n3\r\nbroken block\r\n\r\n4\r\n00:00:07.5 --> 00:00:08.000\r\nWebVTT style\r\n`;
 

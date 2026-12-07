@@ -7,24 +7,26 @@ import { LoadError } from '@/components/load-error';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAsync } from '@/hooks/use-async';
-import { getClip } from '@/lib/listening/clips';
+import { getClip, listCategories } from '@/lib/listening/clips';
 import { cn } from '@/lib/utils';
 import type { ClipFormValues } from '../_lib/clipSchema';
 import ClipEditor from './ClipEditor';
 
-const EMPTY: ClipFormValues = { title: '', youtube: '', published: false, lines: [] };
+const EMPTY: ClipFormValues = { title: '', category: '', youtube: '', published: false, lines: [] };
 
 /** Đọc clip bằng phiên admin (RLS mới trả clip nháp). Không có clip trả `false` vì `null` là "đang tải" của `useAsync`. */
-async function loadValues(id: string | null): Promise<ClipFormValues | false> {
-    if (!id) return EMPTY;
-    const clip = await getClip(id);
+async function loadValues(id: string | null): Promise<{ values: ClipFormValues; categories: string[] } | false> {
+    const [clip, categories] = await Promise.all([id ? getClip(id) : null, listCategories()]);
+    if (!id) return { values: EMPTY, categories };
     if (!clip) return false;
-    return {
+    const values = {
         title: clip.title,
+        category: clip.category,
         youtube: `https://www.youtube.com/watch?v=${clip.youtube_id}`,
         published: clip.published,
         lines: clip.lines.map((line) => ({ ...line, vi: line.vi ?? '' })),
     };
+    return { values, categories };
 }
 
 export default function ClipEditorLoader({ id }: { id: string | null }) {
@@ -56,5 +58,5 @@ export default function ClipEditorLoader({ id }: { id: string | null }) {
             </div>
         );
     }
-    return <ClipEditor id={id} defaultValues={data} />;
+    return <ClipEditor id={id} defaultValues={data.values} categories={data.categories} />;
 }

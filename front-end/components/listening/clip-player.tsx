@@ -15,7 +15,8 @@ import {
 import { SegmentedTabs } from '@/components/segmented-tabs';
 import Button from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { type ClipLine, formatMs, indexAt, pollLine, wordTimings } from '@/lib/listening/srt';
+import { formatMs, indexAt, pollLine } from '@/lib/listening/player';
+import { type ClipLine, wordTimings } from '@/lib/listening/srt';
 import { cn } from '@/lib/utils';
 
 /** The bits of the YouTube IFrame API we use (no @types package in the project). */

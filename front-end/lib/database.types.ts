@@ -101,19 +101,39 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"clips": {
+                },"clip_categories": {
                   Row: {
-                    "created_at": string,"id": string,"lines": NonNullable<Json>,"published": boolean,"title": string,"updated_at": string,"youtube_id": string
+                    "created_at": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"lines": NonNullable<Json>,"published"?: boolean,"title": string,"updated_at"?: string,"youtube_id": string
+                    "created_at"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"lines"?: NonNullable<Json>,"published"?: boolean,"title"?: string,"updated_at"?: string,"youtube_id"?: string
+                    "created_at"?: string,"name"?: string
                   }
                   Relationships: [
                     
+                  ]
+                },"clips": {
+                  Row: {
+                    "category": string,"created_at": string,"id": string,"lines": NonNullable<Json>,"published": boolean,"title": string,"updated_at": string,"youtube_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"created_at"?: string,"id"?: string,"lines": NonNullable<Json>,"published"?: boolean,"title": string,"updated_at"?: string,"youtube_id": string
+                  }
+                  Update: {
+                    "category"?: string,"created_at"?: string,"id"?: string,"lines"?: NonNullable<Json>,"published"?: boolean,"title"?: string,"updated_at"?: string,"youtube_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clips_category_fkey"
+      columns: ["category"]
+isOneToOne: false
+      referencedRelation: "clip_categories"
+      referencedColumns: ["name"]
+    }
                   ]
                 },"exam_parts": {
                   Row: {

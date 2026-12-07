@@ -10,6 +10,7 @@ const lineSchema = z.object({
 
 export const clipSchema = z.object({
     title: z.string().trim().min(1, 'Nhập tiêu đề clip').max(200, 'Tối đa 200 ký tự'),
+    category: z.string().min(1, 'Chọn thể loại'),
     youtube: z
         .string()
         .trim()

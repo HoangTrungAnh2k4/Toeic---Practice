@@ -12,10 +12,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import Button, { buttonVariants } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { saveClip } from '@/lib/listening/clips';
-import { attachVi, countLong, formatMs, MAX_WORDS, parseSrt, splitLines, youtubeId } from '@/lib/listening/srt';
+import { formatMs } from '@/lib/listening/player';
+import { attachVi, countLong, MAX_WORDS, parseSrt, splitLines, youtubeId } from '@/lib/listening/srt';
 import { cn } from '@/lib/utils';
 import { type ClipFormValues, clipSchema } from '../_lib/clipSchema';
 
@@ -26,6 +28,7 @@ const FILE_INPUT =
 interface ClipEditorProps {
     id: string | null;
     defaultValues: ClipFormValues;
+    categories: string[];
 }
 
 /** Own component: typing in the lines table re-renders only the preview, not the whole form and table. */
@@ -43,7 +46,8 @@ function ClipPreview({ control }: { control: Control<ClipFormValues> }) {
     );
 }
 
-export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
+export default function ClipEditor({ id, defaultValues, categories }: ClipEditorProps) {
+    const categoryItems = categories.map((name) => ({ value: name, label: name }));
     const router = useRouter();
     const {
         register,
@@ -118,6 +122,7 @@ export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
         try {
             await saveClip(id, {
                 title: values.title,
+                category: values.category,
                 youtube_id: youtubeId(values.youtube)!,
                 published: values.published,
                 lines: values.lines,
@@ -139,6 +144,37 @@ export default function ClipEditor({ id, defaultValues }: ClipEditorProps) {
                 <div className="gap-4 grid md:grid-cols-2">
                     <FormField label="Tiêu đề" required error={errors.title?.message}>
                         {(control) => <Input {...control} {...register('title')} placeholder="Kung Fu Panda: Bí mật món súp" />}
+                    </FormField>
+                    <FormField
+                        label="Thể loại"
+                        required
+                        description="Thêm/xóa thể loại ở trang danh sách clip."
+                        error={errors.category?.message}
+                    >
+                        {(fieldControl) => (
+                            <Controller
+                                control={control}
+                                name="category"
+                                render={({ field }) => (
+                                    <Select
+                                        items={categoryItems}
+                                        value={field.value || null}
+                                        onValueChange={(next) => next && field.onChange(next)}
+                                    >
+                                        <SelectTrigger {...fieldControl} className="bg-white w-full data-[size=default]:h-10">
+                                            <SelectValue placeholder="Chọn thể loại" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {categoryItems.map((item) => (
+                                                <SelectItem key={item.value} value={item.value}>
+                                                    {item.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                )}
+                            />
+                        )}
                     </FormField>
                     <FormField
                         label="Link YouTube"

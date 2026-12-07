@@ -160,7 +160,9 @@ export default function ClipList() {
                                                 </span>
                                                 <div className="flex flex-col gap-0.5 min-w-0">
                                                     <span className="font-semibold text-main text-sm">{clip.title}</span>
-                                                    <span className="font-mono text-sub2">{clip.youtube_id}</span>
+                                                    <span className="text-sub2">
+                                                        {clip.category} · <span className="font-mono">{clip.youtube_id}</span>
+                                                    </span>
                                                 </div>
                                             </div>
                                         </TableCell>

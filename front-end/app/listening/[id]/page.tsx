@@ -1,23 +1,26 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { cache, Suspense } from 'react';
 import { ClipPlayer } from '@/components/listening/clip-player';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getClip } from '@/lib/listening/clips';
 import { createServerSupabase } from '@/lib/supabase-server';
 
-export const metadata: Metadata = {
-    title: 'Luyện nghe | Toeco',
-};
-
 interface ClipPageProps {
     params: Promise<{ id: string }>;
 }
 
+// Session client: an admin can open a draft to preview it. cache(): metadata and page share one query per request
+const loadClip = cache(async (id: string) => getClip(id, await createServerSupabase()));
+
+export async function generateMetadata({ params }: ClipPageProps): Promise<Metadata> {
+    const clip = await loadClip((await params).id);
+    return { title: clip ? `${clip.title} | Luyện nghe | Toeco` : 'Luyện nghe | Toeco' };
+}
+
 async function ClipContent({ params }: ClipPageProps) {
     const { id } = await params;
-    // Session client: an admin can open a draft to preview it
-    const clip = await getClip(id, await createServerSupabase());
+    const clip = await loadClip(id);
     if (!clip || clip.lines.length === 0) notFound();
 
     return (

@@ -31,6 +31,7 @@ export const IDS = {
         draft: 'e2e00000-0000-4000-8002-000000000011',
     },
     clipDraft: 'e2e00000-0000-4000-8003-000000000011',
+    clipCartoon: 'e2e00000-0000-4000-8003-000000000001',
 };
 
 export function env(name: string): string {
@@ -345,9 +346,20 @@ export async function seed(db = adminDb()) {
         admin.from('clips').insert({
             id: IDS.clipDraft,
             title: 'E2E Clip Nháp',
+            category: 'Phim',
             youtube_id: 'dQw4w9WgXcQ',
             published: false,
             lines: [{ s: 1000, e: 3000, text: 'Secret draft line' }],
+        }),
+    );
+    await must(
+        admin.from('clips').insert({
+            id: IDS.clipCartoon,
+            title: 'E2E Clip Hoạt hình',
+            category: 'Hoạt hình',
+            youtube_id: 'dQw4w9WgXcQ',
+            published: true,
+            lines: [{ s: 1000, e: 3000, text: 'Cartoon line' }],
         }),
     );
 }

@@ -11,6 +11,7 @@ import { type ClipLine, toClipLines } from './srt';
 export interface ClipSummary {
     id: string;
     title: string;
+    category: string;
     youtube_id: string;
     published: boolean;
     updated_at: string;
@@ -22,6 +23,7 @@ export interface Clip extends ClipSummary {
 
 export interface ClipInput {
     title: string;
+    category: string;
     youtube_id: string;
     published: boolean;
     lines: ClipLine[];
@@ -29,7 +31,7 @@ export interface ClipInput {
 
 type Db = SupabaseClient<Database>;
 
-const SUMMARY = 'id, title, youtube_id, published, updated_at';
+const SUMMARY = 'id, title, category, youtube_id, published, updated_at';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // shortcut: no pagination, newest 200 only; add paging once the library grows past that
@@ -39,6 +41,13 @@ export async function listClips(publishedOnly: boolean, db: Db = supabase): Prom
     const { data, error } = await query;
     if (error) throw error;
     return data;
+}
+
+/** Category names, oldest first (admin-managed order of creation). */
+export async function listCategories(db: Db = supabase): Promise<string[]> {
+    const { data, error } = await db.from('clip_categories').select('name').order('created_at');
+    if (error) throw error;
+    return data.map((row) => row.name);
 }
 
 /** `null` when the id is malformed, missing, or hidden by RLS (draft for non-admins). */
@@ -71,6 +80,22 @@ export async function deleteClip(id: string): Promise<void> {
     const { data, error } = await supabase.from('clips').delete().eq('id', id).select('id');
     if (error) throw error;
     if (data.length === 0) throw new Error('clip not deleted');
+}
+
+export type CategoryError = 'duplicate' | 'in_use' | 'missing' | 'failed';
+
+/** Throws a `CategoryError` message so the UI can say why. */
+export async function createCategory(name: string): Promise<void> {
+    const { error } = await supabase.from('clip_categories').insert({ name });
+    if (error) throw new Error(error.code === '23505' ? 'duplicate' : 'failed');
+}
+
+export async function deleteCategory(name: string): Promise<void> {
+    const { data, error } = await supabase.from('clip_categories').delete().eq('name', name).select('name');
+    // 23503: FK `on delete restrict`, clips still use it
+    if (error) throw new Error(error.code === '23503' ? 'in_use' : 'failed');
+    // 0 rows: already deleted elsewhere, or RLS hid it (session no longer admin)
+    if (data.length === 0) throw new Error('missing');
 }
 
 export const clipThumbnail = (youtubeId: string) => `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`;
